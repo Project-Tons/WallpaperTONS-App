@@ -12,14 +12,7 @@ Windows 10/11 x64.
 - **Large features** deserve a design discussion before code. Open an issue describing
   the problem, your proposed approach, and the alternatives you rejected.
 
-## Source availability
-
-The application source is not yet published in this repository. Until it is, the only
-things you can contribute here are documentation, release notes, issue triage, and the
-`assets/` artwork. This file describes the workflow that will apply once the source
-lands, so nothing has to be renegotiated later.
-
-## Building from source (once published)
+## Building from source
 
 Required on the development machine:
 
@@ -79,8 +72,10 @@ The PR template contains the full checklist.
 
 ## Licence of contributions
 
-This project is MIT-licensed. By submitting a pull request you agree that your
-contribution is licensed under the same terms — inbound equals outbound. Do not paste
+This project is licensed under the Apache License 2.0 (see [LICENSE](./LICENSE) and
+[NOTICE](./NOTICE)). By submitting a pull request you agree that your contribution is
+licensed under the same terms — inbound equals outbound — including the patent grant in
+Section 3 of the licence. Do not paste
 code from projects with incompatible licences, and do not commit assets you do not have
 the right to redistribute.
 

@@ -20,7 +20,7 @@
 <img src="https://img.shields.io/badge/Platform-Windows_10_%7C_11-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Platform">
 <img src="https://img.shields.io/badge/Architecture-x64-24292f?style=flat-square" alt="Architecture">
 <img src="https://img.shields.io/badge/Rendering-WebView2-2ea44f?style=flat-square" alt="Rendering">
-<img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT License">
+<img src="https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square" alt="Apache License 2.0">
 <img src="https://img.shields.io/github/v/release/Project-Tons/WallpaperTONS-App?style=flat-square&label=Latest" alt="Latest release">
 
 <sub><a href="#highlights">Highlights</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#requirements">Requirements</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#verify-your-download">Verify Download</a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#troubleshooting">Troubleshooting</a> &nbsp;·&nbsp; <a href="#license">License</a></sub>
@@ -173,23 +173,17 @@ Enable game detection under Settings → Automation &amp; Gaming. If a specific 
 
 **Still stuck?** Open a [bug report](https://github.com/Project-Tons/WallpaperTONS-App/issues/new/choose) with your version, Windows build, and GPU. Security problems go through [SECURITY.md](./SECURITY.md) instead — never a public issue.
 
-## Source availability
-
-This repository currently hosts the project's documentation, release artifacts, and documentation tooling. Everything committed here — README, policies, assets, workflows — is MIT-licensed and open to contribution.
-
-The application source itself is not published in this repository yet. Watch or star the repository to be notified when it lands; until then, treat the compiled releases as the only supported distribution channel.
-
-<!-- Maintainers: delete this section once the application source is published here. -->
-
 ## Contributing
 
-Contributions to documentation, assets, issue triage, and — once published — the source are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md), follow the issue and pull request templates, and check the [changelog](./CHANGELOG.md) before submitting a user-visible change.
+Contributions to documentation, assets, issue triage, and code are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md), follow the issue and pull request templates, and check the [changelog](./CHANGELOG.md) before submitting a user-visible change.
 
 This project is not affiliated with Valve, Steam, or Wallpaper Engine. Workshop wallpapers remain the property of their creators — see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
 
 ## License
 
-Released under the [MIT License](./LICENSE). You may use, modify, and redistribute this project, including commercially, provided the copyright notice and permission notice are retained.
+Released under the [Apache License 2.0](./LICENSE). You may use, modify, and redistribute this project, including commercially, provided you keep the copyright and attribution notices, state significant changes, and ship a copy of the licence together with the [NOTICE](./NOTICE) file.
+
+The licence also carries an express patent grant from every contributor and a trademark restriction, so it is a stronger guarantee than a plain permissive licence.
 
 <sub>Third-party components and Workshop content are covered in [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).</sub>
 
@@ -201,6 +195,6 @@ Released under the [MIT License](./LICENSE). You may use, modify, and redistribu
 
 <sub>WallpaperTONS &nbsp;·&nbsp; Project-Tons</sub>
 
-<sub>&copy; 2026 Project-Tons &nbsp;·&nbsp; MIT licensed</sub>
+<sub>&copy; 2026 Project-Tons &nbsp;·&nbsp; Apache-2.0 licensed</sub>
 
 </div>

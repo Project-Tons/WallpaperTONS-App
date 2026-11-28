@@ -51,4 +51,4 @@ with its owners; it is reproduced here as part of product documentation.
 ## Assets in this repository
 
 Logos, icons, and documentation images under `assets/` are part of this project and are
-covered by the repository licence ([MIT](./LICENSE)).
+covered by the repository licence ([Apache-2.0](./LICENSE)).

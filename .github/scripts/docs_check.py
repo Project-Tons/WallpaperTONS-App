@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REQUIRED_FILES = [
     "README.md",
     "LICENSE",
+    "NOTICE",
     "SECURITY.md",
     "PRIVACY.md",
     "CONTRIBUTING.md",
