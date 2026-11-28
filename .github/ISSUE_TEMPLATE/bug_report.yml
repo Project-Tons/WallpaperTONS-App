@@ -1,0 +1,137 @@
+name: Bug report
+description: Something in WallpaperTONS does not work as documented.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Before you continue, please:
+        - Search [existing issues](https://github.com/Project-Tons/WallpaperTONS-App/issues?q=is%3Aissue) for the same symptom.
+        - Check the [Troubleshooting section](https://github.com/Project-Tons/WallpaperTONS-App#troubleshooting) of the README.
+        - **Do not report security problems here** — follow [SECURITY.md](https://github.com/Project-Tons/WallpaperTONS-App/blob/main/SECURITY.md) instead.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the actual behaviour, including any error message verbatim.
+      placeholder: I enabled Blur on the taskbar, and after the app was closed the taskbar stayed blurred.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Settings → Taskbar
+        2. Enable "Custom Taskbar" and pick Blur
+        3. Close the app with Task Manager (End task)
+        4. Observe the taskbar
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the app is affected?
+      multiple: true
+      options:
+        - Live wallpaper rendering
+        - Static wallpaper / cropping
+        - Taskbar customization
+        - Smart Store / Steam Workshop
+        - AI upscaling (Real-ESRGAN)
+        - Multi-monitor handling
+        - Game detection / performance guard
+        - Settings, appearance, or UI
+        - Installation, startup, or uninstall
+        - Documentation
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: WallpaperTONS version
+      description: Shown in Settings → About, or in the release name you downloaded.
+      placeholder: v2.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-type
+    attributes:
+      label: How did you install it?
+      options:
+        - Extracted the v2.0.0 archive (portable)
+        - Ran the v1.0.0 installer
+        - Built from source
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build
+      description: Run `winver` in the Run dialog and copy the full line.
+      placeholder: Windows 11 Pro 24H2 (Build 26100.2314)
+    validations:
+      required: true
+
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver
+      description: Helpful for rendering and AI upscaling issues.
+      placeholder: NVIDIA RTX 3060, driver 566.36
+    validations:
+      required: false
+
+  - type: input
+    id: webview2
+    attributes:
+      label: WebView2 Runtime version
+      description: Check "Microsoft Edge WebView2 Runtime" in Windows Settings → Apps.
+      placeholder: 131.0.2903.86
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or diagnostic output
+      description: |
+        Paste any log output from `%APPDATA%\WallpaperTONS` (if a log file exists).
+        Remove personal paths or user names before posting.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recording
+      description: Drag files here. Blur anything private first.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I am running the latest release (v2.0.0 or newer).
+          required: true
+        - label: I searched existing issues for this problem.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md).
+          required: true

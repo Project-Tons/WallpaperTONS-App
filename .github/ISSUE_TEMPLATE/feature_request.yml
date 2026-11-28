@@ -1,0 +1,62 @@
+name: Feature request
+description: Suggest a capability or an improvement to existing behaviour.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe the **problem** first and the solution second. Feature requests that
+        explain the underlying need are far easier to evaluate than a list of UI changes.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: What is awkward or impossible today?
+      placeholder: I switch between a laptop screen and an external monitor, and I have to re-apply wallpapers every time the layout changes.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: Remember the wallpaper assignment per monitor layout profile and restore it automatically.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Including "do nothing" and any workaround you use today.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Live / static wallpapers
+        - Taskbar customization
+        - Smart Store / Steam Workshop
+        - AI upscaling
+        - Multi-monitor
+        - Performance / power usage
+        - Settings and UI
+        - Installation and updates
+        - Documentation
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues and this is not already requested.
+          required: true
+        - label: I understand the project is volunteer-maintained and this request may not be implemented.
+          required: false
