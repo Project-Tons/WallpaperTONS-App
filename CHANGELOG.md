@@ -19,6 +19,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Release workflow that publishes a `SHA256SUMS.txt` asset with every release.
+- `scripts/New-Checksums.ps1` — generates or verifies `SHA256SUMS.txt` locally, so
+  publishing checksums never depends on CI being available.
 - Repository licence ([Apache-2.0](./LICENSE)) with a [NOTICE](./NOTICE) file, plus [SECURITY.md](./SECURITY.md),
   [PRIVACY.md](./PRIVACY.md), [CONTRIBUTING.md](./CONTRIBUTING.md), and
   [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
