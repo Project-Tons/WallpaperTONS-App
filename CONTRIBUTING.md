@@ -70,6 +70,24 @@ The PR template contains the full checklist.
   `docs-check` workflow fails the build on broken references and on filenames containing spaces.
 - New logos or icons should be provided as SVG with no embedded raster data.
 
+## Release checksums
+
+Every release must ship a `SHA256SUMS.txt` asset. The `release-checksums` workflow
+attaches it automatically when Actions is available; when it is not, generate and attach
+it by hand:
+
+```powershell
+.\scripts\New-Checksums.ps1 -Path .\dist
+```
+
+Then attach `dist\SHA256SUMS.txt` to the release page and paste the main asset's hash
+into the release notes. The file uses the GNU `sha256sum` format, so it also verifies on
+Linux with `sha256sum -c`.
+
+To check a downloaded folder before publishing, run the same script with `-Verify` — it
+exits non-zero on any mismatch, missing file, or malformed line, and it is safe to hand
+to end users.
+
 ## Licence of contributions
 
 This project is licensed under the Apache License 2.0 (see [LICENSE](./LICENSE) and

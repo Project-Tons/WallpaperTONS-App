@@ -112,6 +112,24 @@ Get-FileHash .\WallpaperTONS-App-v2.0.0.rar -Algorithm SHA256 | Format-List
 
 Compare the `Hash` value character by character with the checksum published on the release page. If it does not match, delete the file and do not run it — then report it through [SECURITY.md](./SECURITY.md).
 
+Prefer a tool that is already installed?
+
+```powershell
+# Windows, built in — no PowerShell module needed
+certutil -hashfile .\WallpaperTONS-App-v2.0.0.rar SHA256
+```
+
+```bash
+# Linux, macOS or WSL, run next to the download and SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt
+```
+
+If you cloned this repository, the bundled helper reads the checksum file and reports every mismatch at once:
+
+```powershell
+.\scripts\New-Checksums.ps1 -Path .\downloads -Verify
+```
+
 ## Privacy
 
 WallpaperTONS has no accounts, no analytics, no advertising SDKs, and no crash reporting. Network access is limited to three optional, documented features:
