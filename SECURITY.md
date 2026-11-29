@@ -58,9 +58,10 @@ Out of scope:
 - **Binaries are not Authenticode-signed yet**, so Windows SmartScreen will warn on
   first run. Verify your download against the `SHA256SUMS.txt` asset attached to
   each release (or the checksum in the release notes) before running it.
-- **v2.0.0 is distributed as a password-protected archive.** This weakens automated
-  scanning by GitHub and by antivirus products, and is being phased out. Future
-  releases ship as plain `.zip` archives or signed installers.
+- **The v2.0.0 archive was originally published encrypted.** It was replaced on
+  2026-11-28 with an unencrypted package, so current downloads scan normally. If a
+  download still asks for a password it is an older copy: fetch the file again from the
+  release page and compare it with `SHA256SUMS.txt`.
 
 ## Verifying a release
 
