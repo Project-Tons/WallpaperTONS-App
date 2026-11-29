@@ -92,4 +92,5 @@ signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a Wallpap
 | The release-notes link pointed at a `desktop` branch that never existed | Link to tags or files that exist, or to `CHANGELOG.md`. |
 | A Dropbox `/t/` link was used for the wallpaper pack | Temporary links expire; use release assets. |
 | A release asset was replaced after the checksum was published | Recompute and republish checksums in the same action. |
+| Re-uploading an asset reset its download counter from 23 to 1 | Replacing a file on an existing release destroys its download count and its date, which makes the project look unused. Publish a **new patch release** (`v2.0.1`) instead of overwriting assets. |
 | CI failed with *"account is locked due to a billing issue"* for a day | Check **Settings → Billing** before debugging workflows; the job never even starts. |
