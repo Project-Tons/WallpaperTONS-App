@@ -9,10 +9,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- **Distribution format:** future releases will ship as a plain `.zip` archive or a
-  signed installer instead of a password-protected `.rar`. Encrypted archives defeat
-  automated scanning and make the normal download-and-run flow impossible
-  (see [SECURITY.md](./SECURITY.md#known-limitations)).
+- **Distribution format:** the v2.0.0 archive was rebuilt **without a password** and
+  re-uploaded, so its SHA-256 changed; the release notes now carry the current hash.
+  Future releases ship as a plain `.zip` archive or a signed installer, because
+  encrypted archives defeat automated scanning and make the normal download-and-run
+  flow impossible (see [SECURITY.md](./SECURITY.md#known-limitations)).
 - **SteamCMD:** will be downloaded from Valve on first use of the Smart Store rather
   than bundled in the release archive (see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md#steamcmd--important)).
 

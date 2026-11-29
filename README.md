@@ -85,7 +85,7 @@ Also included: per-display wallpaper assignment, game detection and rendering pa
 4. Run `WallpaperTONS.exe`.
 5. Pick a wallpaper, then configure taskbar styling and optional features in Settings.
 
-> **Archive password:** the v2.0.0 archive is password-protected. The password is printed on that release's page. Encrypted archives block automated scanning and break the normal download-and-run flow, so later releases ship as a plain `.zip` or a signed installer — see the [changelog](./CHANGELOG.md).
+> **No password, no encryption:** the v2.0.0 archive extracts directly. It used to be encrypted, which blocked automated scanning by GitHub and antivirus products; that package was replaced with a plain one. If your extraction tool asks for a password, you are opening an older download — get the file again from the [release page](https://github.com/Project-Tons/WallpaperTONS-App/releases/latest) and check its SHA-256.
 >
 > **SmartScreen:** the binaries are not Authenticode-signed yet, so Windows will show *"Windows protected your PC"* on first run. Confirm the SHA-256 hash matches the release before choosing *More info → Run anyway*.
 
@@ -169,7 +169,7 @@ The WebView2 runtime is missing. Install the [Microsoft Edge WebView2 Runtime](h
 Expected until the binaries are Authenticode-signed. Check the hash from [Verify your download](#verify-your-download); only continue if it matches.
 
 **Extraction asks for a password.**
-Only v2.0.0 is affected. The password is on that release's page. Future releases are not encrypted.
+The current archive is not encrypted, so you are opening an older download. Get the file again from the [release page](https://github.com/Project-Tons/WallpaperTONS-App/releases/latest) and verify its SHA-256 against `SHA256SUMS.txt`.
 
 **My taskbar stayed transparent/blurred after a crash.**
 The automatic restore runs on a clean exit, so a force-kill or power loss can leave the taskbar modified. Open Task Manager, find **Windows Explorer**, and choose **Restart**. You can also re-apply a state and switch back to *Normal* in Settings → Taskbar.
