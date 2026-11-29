@@ -25,6 +25,14 @@
 
 <sub><a href="#highlights">Highlights</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#requirements">Requirements</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#verify-your-download">Verify Download</a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#troubleshooting">Troubleshooting</a> &nbsp;·&nbsp; <a href="#license">License</a></sub>
 
+<br>
+
+<sub><b>Free</b> &nbsp;·&nbsp; <b>No account</b> &nbsp;·&nbsp; <b>No telemetry</b> &nbsp;·&nbsp; <b>No install — extract and run</b> &nbsp;·&nbsp; <b>Apache-2.0</b></sub>
+
+<br>
+
+<sub>⭐ If WallpaperTONS is useful to you, <a href="https://github.com/Project-Tons/WallpaperTONS-App/stargazers">a star</a> helps other people find it.</sub>
+
 <br><br>
 
 <img src="./assets/hero.svg" width="100%" alt="WallpaperTONS application preview: static and live wallpapers, taskbar states">
