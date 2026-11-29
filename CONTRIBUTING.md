@@ -72,7 +72,8 @@ The PR template contains the full checklist.
 
 ## Release checksums
 
-Every release must ship a `SHA256SUMS.txt` asset. The `release-checksums` workflow
+The full release procedure lives in [docs/MAINTAINING.md](./docs/MAINTAINING.md). In short:
+every release must ship a `SHA256SUMS.txt` asset. The `release-checksums` workflow
 attaches it automatically when Actions is available; when it is not, generate and attach
 it by hand:
 
