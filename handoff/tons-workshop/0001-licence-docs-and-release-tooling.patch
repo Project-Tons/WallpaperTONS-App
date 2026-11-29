@@ -1,0 +1,1937 @@
+From fb4451c33ae1a9cc79dbc9e17a5b03bfc75c323b Mon Sep 17 00:00:00 2001
+From: Arena Agent <agent@arena.ai>
+Date: Sun, 29 Nov 2026 18:47:15 +0000
+Subject: [PATCH] Add licence, documentation set and release tooling
+
+- Publish the project under the Apache License 2.0, with a NOTICE file.
+- Add a contribution guide, security policy, privacy policy and changelog.
+- Rewrite the README around the current 3.x release: honest description,
+  requirements, install and verify steps, privacy summary, responsible-use
+  terms, troubleshooting, and non-expiring screenshot links.
+- Add issue forms, a pull request template, Dependabot, and maintainer notes.
+- Add checksum automation: local script, release workflow, and a backfill
+  workflow for existing releases, plus a documentation link check in CI.
+---
+ .editorconfig                              |  65 +++++++
+ .github/ISSUE_TEMPLATE/bug_report.yml      | 143 +++++++++++++++
+ .github/ISSUE_TEMPLATE/config.yml          |  11 ++
+ .github/ISSUE_TEMPLATE/feature_request.yml |  65 +++++++
+ .github/PULL_REQUEST_TEMPLATE.md           |  33 ++++
+ .github/dependabot.yml                     |  12 ++
+ .github/scripts/docs_check.py              | 173 ++++++++++++++++++
+ .github/workflows/backfill-checksums.yml   | 131 ++++++++++++++
+ .github/workflows/docs-check.yml           |  21 +++
+ .github/workflows/release-checksums.yml    |  82 +++++++++
+ .gitignore                                 |  65 +++++++
+ CHANGELOG.md                               |  57 ++++++
+ CONTRIBUTING.md                            |  91 ++++++++++
+ LICENSE                                    | 201 +++++++++++++++++++++
+ NOTICE                                     |  11 ++
+ PRIVACY.md                                 |  54 ++++++
+ README.md                                  | 180 +++++++++++++++---
+ SECURITY.md                                |  76 ++++++++
+ docs/MAINTAINING.md                        |  90 +++++++++
+ scripts/New-Checksums.ps1                  | 136 ++++++++++++++
+ 20 files changed, 1673 insertions(+), 24 deletions(-)
+ create mode 100644 .editorconfig
+ create mode 100644 .github/ISSUE_TEMPLATE/bug_report.yml
+ create mode 100644 .github/ISSUE_TEMPLATE/config.yml
+ create mode 100644 .github/ISSUE_TEMPLATE/feature_request.yml
+ create mode 100644 .github/PULL_REQUEST_TEMPLATE.md
+ create mode 100644 .github/dependabot.yml
+ create mode 100644 .github/scripts/docs_check.py
+ create mode 100644 .github/workflows/backfill-checksums.yml
+ create mode 100644 .github/workflows/docs-check.yml
+ create mode 100644 .github/workflows/release-checksums.yml
+ create mode 100644 .gitignore
+ create mode 100644 CHANGELOG.md
+ create mode 100644 CONTRIBUTING.md
+ create mode 100644 LICENSE
+ create mode 100644 NOTICE
+ create mode 100644 PRIVACY.md
+ create mode 100644 SECURITY.md
+ create mode 100644 docs/MAINTAINING.md
+ create mode 100644 scripts/New-Checksums.ps1
+
+diff --git a/.editorconfig b/.editorconfig
+new file mode 100644
+index 0000000..e766699
+--- /dev/null
++++ b/.editorconfig
+@@ -0,0 +1,65 @@
++root = true
++
++[*]
++charset = utf-8
++insert_final_newline = true
++trim_trailing_whitespace = true
++indent_style = space
++indent_size = 4
++
++[*.{md,yml,yaml,json}]
++indent_size = 2
++trim_trailing_whitespace = false
++
++[*.{csproj,props,targets,xml,xaml}]
++indent_size = 2
++
++[*.cs]
++indent_size = 4
++end_of_line = crlf
++
++# Namespaces
++csharp_style_namespace_declarations = file_scoped:suggestion
++
++# var
++csharp_style_var_for_built_in_types = false:suggestion
++csharp_style_var_when_type_is_apparent = true:suggestion
++csharp_style_var_elsewhere = false:suggestion
++
++# Expression-bodied members
++csharp_style_expression_bodied_methods = when_on_single_line:suggestion
++csharp_style_expression_bodied_properties = true:suggestion
++csharp_style_expression_bodied_accessors = true:suggestion
++
++# Modern language features
++csharp_style_prefer_pattern_matching = true:suggestion
++csharp_style_prefer_switch_expression = true:suggestion
++csharp_style_prefer_null_check_over_equals_null = true:suggestion
++csharp_style_throw_expression = true:suggestion
++
++# Naming
++dotnet_naming_rule.interfaces_start_with_i.severity = warning
++dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
++dotnet_naming_rule.interfaces_start_with_i.style = begins_with_i
++
++dotnet_naming_symbols.interfaces.applicable_kinds = interface
++dotnet_naming_style.begins_with_i.required_prefix = I
++dotnet_naming_style.begins_with_i.capitalization = pascal_case
++
++dotnet_naming_rule.private_fields_underscore.severity = suggestion
++dotnet_naming_rule.private_fields_underscore.symbols = private_fields
++dotnet_naming_rule.private_fields_underscore.style = underscore_camel
++
++dotnet_naming_symbols.private_fields.applicable_kinds = field
++dotnet_naming_symbols.private_fields.applicable_accessibilities = private
++dotnet_naming_style.underscore_camel.required_prefix = _
++dotnet_naming_style.underscore_camel.capitalization = camel_case
++
++# Quality
++dotnet_diagnostic.CA2007.severity = none
++dotnet_diagnostic.CA1062.severity = warning
++dotnet_diagnostic.CA2100.severity = warning
++dotnet_diagnostic.CS8618.severity = warning
++
++[*.{yml,yaml}]
++indent_size = 2
+diff --git a/.github/ISSUE_TEMPLATE/bug_report.yml b/.github/ISSUE_TEMPLATE/bug_report.yml
+new file mode 100644
+index 0000000..fbe382e
+--- /dev/null
++++ b/.github/ISSUE_TEMPLATE/bug_report.yml
+@@ -0,0 +1,143 @@
++name: Bug report
++description: Something in T.O.N.S Asset Retriever does not work as documented.
++title: "[Bug]: "
++labels: ["bug", "needs-triage"]
++body:
++  - type: markdown
++    attributes:
++      value: |
++        Thanks for the report. Before you continue, please:
++        - Search [existing issues](https://github.com/Project-Tons/T.O.N.S_Workshop/issues?q=is%3Aissue) for the same symptom.
++        - Check the [Troubleshooting section](https://github.com/Project-Tons/T.O.N.S_Workshop#troubleshooting) of the README.
++        - **Do not report security problems here** — follow [SECURITY.md](https://github.com/Project-Tons/T.O.N.S_Workshop/blob/main/SECURITY.md) instead.
++        - Never paste a link containing a token, a session ID, or paid/private content.
++
++  - type: textarea
++    id: what-happened
++    attributes:
++      label: What happened?
++      description: A clear description of the actual behaviour, including any error message verbatim.
++      placeholder: I added a link, the item sat at "queued" and never started. The same link downloads fine in a browser.
++    validations:
++      required: true
++
++  - type: textarea
++    id: expected
++    attributes:
++      label: What did you expect to happen?
++    validations:
++      required: true
++
++  - type: textarea
++    id: steps
++    attributes:
++      label: Steps to reproduce
++      placeholder: |
++        1. Open the app
++        2. Paste the link into the input field
++        3. Press Add
++        4. Watch the queue for two minutes
++    validations:
++      required: true
++
++  - type: dropdown
++    id: area
++    attributes:
++      label: Which part of the app is affected?
++      multiple: true
++      options:
++        - Adding a link / URL resolution
++        - Download queue and progress
++        - Pause, resume, or cancel
++        - Built-in Store
++        - History and Library
++        - Destination folder and saved files
++        - Interface, appearance, or animations
++        - Startup, extraction, or uninstall
++        - Documentation
++    validations:
++      required: true
++
++  - type: input
++    id: app-version
++    attributes:
++      label: T.O.N.S Asset Retriever version
++      description: Shown in the About screen, or in the release you downloaded.
++      placeholder: v3.0.0
++    validations:
++      required: true
++
++  - type: dropdown
++    id: install-type
++    attributes:
++      label: How did you get it?
++      options:
++        - Extracted the v3.0.0 archive (T.O.N.S_Workshop.rar)
++        - Ran the v2.0.0 installer (TONS_Asset_Retriever_Setup.exe)
++        - Extracted the v1.0.0 archive (TONS_Asset_Retriever.rar)
++    validations:
++      required: true
++
++  - type: input
++    id: windows
++    attributes:
++      label: Windows version and build
++      description: Run `winver` in the Run dialog and copy the full line.
++      placeholder: Windows 11 Pro 24H2 (Build 26100.2314)
++    validations:
++      required: true
++
++  - type: input
++    id: link-kind
++    attributes:
++      label: What kind of link was involved?
++      description: |
++        A site name is enough — for example "a public image host", "a file-sharing page",
++        "a workshop item". Do **not** paste the real URL, and never a link to private or
++        paid content.
++      placeholder: A public image host, direct .png link
++    validations:
++      required: true
++
++  - type: input
++    id: destination
++    attributes:
++      label: Destination folder
++      description: |
++        Where the file was being saved, e.g. "the default Downloads folder" or
++        "an external drive". Do not include your user name or full path.
++    validations:
++      required: false
++
++  - type: textarea
++    id: logs
++    attributes:
++      label: Logs or diagnostic output
++      description: |
++        Paste any log output the app produced. Remove personal paths, user names and
++        tokens before posting.
++      render: shell
++    validations:
++      required: false
++
++  - type: textarea
++    id: screenshots
++    attributes:
++      label: Screenshots or recording
++      description: Drag files here. Blur anything private first.
++    validations:
++      required: false
++
++  - type: checkboxes
++    id: confirmations
++    attributes:
++      label: Confirmations
++      options:
++        - label: I am running the latest release (v3.0.0).
++          required: true
++        - label: I searched existing issues for this problem.
++          required: true
++        - label: This is not a security vulnerability (those go through SECURITY.md).
++          required: true
++        - label: The link I described is public and I have the right to use it.
++          required: true
+diff --git a/.github/ISSUE_TEMPLATE/config.yml b/.github/ISSUE_TEMPLATE/config.yml
+new file mode 100644
+index 0000000..d2df24f
+--- /dev/null
++++ b/.github/ISSUE_TEMPLATE/config.yml
+@@ -0,0 +1,11 @@
++blank_issues_enabled: false
++contact_links:
++  - name: Security vulnerability
++    url: https://github.com/Project-Tons/T.O.N.S_Workshop/blob/main/SECURITY.md
++    about: Please report security problems privately. Do not open a public issue.
++  - name: Installation and troubleshooting help
++    url: https://github.com/Project-Tons/T.O.N.S_Workshop#troubleshooting
++    about: SmartScreen warnings, links that do not resolve, stalled downloads, and verifying a checksum.
++  - name: Download the latest release
++    url: https://github.com/Project-Tons/T.O.N.S_Workshop/releases/latest
++    about: Get the newest build, its checksum, and SHA256SUMS.txt.
+diff --git a/.github/ISSUE_TEMPLATE/feature_request.yml b/.github/ISSUE_TEMPLATE/feature_request.yml
+new file mode 100644
+index 0000000..a150514
+--- /dev/null
++++ b/.github/ISSUE_TEMPLATE/feature_request.yml
+@@ -0,0 +1,65 @@
++name: Feature request
++description: Suggest a capability or an improvement to existing behaviour.
++title: "[Feature]: "
++labels: ["enhancement", "needs-triage"]
++body:
++  - type: markdown
++    attributes:
++      value: |
++        Please describe the **problem** first and the solution second. Requests that explain
++        the underlying need are far easier to evaluate than a list of UI changes.
++
++        This project is a download client: it will not add anything whose purpose is to
++        bypass a paywall, DRM, an access control, or the terms of a site.
++
++  - type: textarea
++    id: problem
++    attributes:
++      label: What problem are you trying to solve?
++      description: What is awkward or impossible today?
++      placeholder: I add twenty links at once and I cannot tell which one has already finished without scrolling the queue.
++    validations:
++      required: true
++
++  - type: textarea
++    id: proposal
++    attributes:
++      label: Proposed solution
++      placeholder: Sort the queue by state, and show a per-state count in the header.
++    validations:
++      required: true
++
++  - type: textarea
++    id: alternatives
++    attributes:
++      label: Alternatives you considered
++      description: Including "do nothing" and any workaround you use today.
++    validations:
++      required: false
++
++  - type: dropdown
++    id: area
++    attributes:
++      label: Area
++      options:
++        - Adding links / URL handling
++        - Queue and download engine
++        - Built-in Store
++        - History and Library
++        - File naming and destination folders
++        - Interface and appearance
++        - Performance and resource usage
++        - Installation, packaging, and updates
++        - Documentation
++    validations:
++      required: true
++
++  - type: checkboxes
++    id: confirmations
++    attributes:
++      label: Confirmations
++      options:
++        - label: I searched existing issues and this is not already requested.
++          required: true
++        - label: I understand the project is volunteer-maintained and this request may not be implemented.
++          required: false
+diff --git a/.github/PULL_REQUEST_TEMPLATE.md b/.github/PULL_REQUEST_TEMPLATE.md
+new file mode 100644
+index 0000000..65b1e64
+--- /dev/null
++++ b/.github/PULL_REQUEST_TEMPLATE.md
+@@ -0,0 +1,33 @@
++## Summary
++
++<!-- What does this change and why? One or two sentences. -->
++
++## Type of change
++
++- [ ] Bug fix (non-breaking change that fixes an issue)
++- [ ] New feature (non-breaking change that adds functionality)
++- [ ] Breaking change (existing behaviour or configuration changes)
++- [ ] Documentation, assets, or release tooling only
++
++## Related issues
++
++<!-- e.g. Fixes #12 -->
++
++## How was it tested?
++
++- Windows version / build:
++- Version tested (v3.0.0 archive / source build):
++- Manual steps performed:
++
++## Checklist
++
++- [ ] I updated [CHANGELOG.md](../CHANGELOG.md) under **Unreleased** for user-visible changes.
++- [ ] Documentation is updated and every link and image renders (`python3 .github/scripts/docs_check.py` passes).
++- [ ] No secrets, personal paths, tokens, or build output (`bin/`, `obj/`) are included.
++- [ ] No binary, archive, or test media was added — releases are attached to GitHub Releases.
++- [ ] I have the right to redistribute any new asset I added.
++- [ ] Any file name or URL taken from a remote server is treated as untrusted input.
++
++## Screenshots / recording
++
++<!-- Required for UI or documentation-visual changes. -->
+diff --git a/.github/dependabot.yml b/.github/dependabot.yml
+new file mode 100644
+index 0000000..0fe8a16
+--- /dev/null
++++ b/.github/dependabot.yml
+@@ -0,0 +1,12 @@
++version: 2
++
++updates:
++  # Keep GitHub Actions pinned versions current so the release and docs workflows
++  # do not silently rot.
++  - package-ecosystem: "github-actions"
++    directory: "/"
++    schedule:
++      interval: "monthly"
++    open-pull-requests-limit: 5
++    commit-message:
++      prefix: "ci"
+diff --git a/.github/scripts/docs_check.py b/.github/scripts/docs_check.py
+new file mode 100644
+index 0000000..c2d4d17
+--- /dev/null
++++ b/.github/scripts/docs_check.py
+@@ -0,0 +1,173 @@
++#!/usr/bin/env python3
++"""Validate documentation references and repository hygiene.
++
++Runs in CI (see .github/workflows/docs-check.yml) and locally:
++
++    python3 .github/scripts/docs_check.py
++
++Checks:
++  1. Required community/health files exist.
++  2. Every local link, image and srcset reference in Markdown resolves.
++  3. Every in-repository anchor (#heading) points at a real heading.
++  4. No file name contains a space (breaks URLs and tooling).
++  5. Screenshot assets stay within a sane size budget.
++
++Exits non-zero if any error is found; warnings never fail the build.
++"""
++
++from __future__ import annotations
++
++import re
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++
++REQUIRED_FILES = [
++    "README.md",
++    "LICENSE",
++    "NOTICE",
++    "SECURITY.md",
++    "PRIVACY.md",
++    "CONTRIBUTING.md",
++    "CHANGELOG.md",
++    ".gitignore",
++]
++
++# Screenshots referenced by the README should stay small enough for a fast page load.
++IMAGE_BUDGET_KB = 200
++
++SKIP_DIRS = {".git", "node_modules"}
++
++MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
++HTML_ATTR = re.compile(r'(?:src|srcset|href)="([^"]+)"')
++HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
++
++errors: list[str] = []
++warnings: list[str] = []
++
++
++def error(message: str) -> None:
++    errors.append(message)
++
++
++def warn(message: str) -> None:
++    warnings.append(message)
++
++
++def slugify(heading: str) -> str:
++    """Approximate GitHub's heading anchor generation."""
++    text = heading.strip().lower()
++    text = re.sub(r"`|\*|_|\[|\]|\(|\)|:|\.|,|!|\?|\"|'|—|–", "", text)
++    text = text.replace(" ", "-")
++    return re.sub(r"[^a-z0-9\-]", "", text)
++
++
++def headings_of(path: Path) -> set[str]:
++    slugs: set[str] = set()
++    seen: dict[str, int] = {}
++    if not path.is_file():
++        return slugs
++    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
++        match = HEADING.match(line)
++        if not match:
++            continue
++        slug = slugify(match.group(2))
++        # GitHub de-duplicates repeated headings with -1, -2, ...
++        if slug in seen:
++            seen[slug] += 1
++            slugs.add(f"{slug}-{seen[slug]}")
++        else:
++            seen[slug] = 0
++            slugs.add(slug)
++    return slugs
++
++
++def iter_markdown() -> list[Path]:
++    files: list[Path] = []
++    for path in ROOT.rglob("*.md"):
++        rel = path.relative_to(ROOT)
++        if any(part in SKIP_DIRS for part in rel.parts):
++            continue
++        files.append(path)
++    return sorted(files)
++
++
++def check_required_files() -> None:
++    for name in REQUIRED_FILES:
++        if not (ROOT / name).exists():
++            error(f"missing required file: {name}")
++
++
++def check_references(path: Path) -> None:
++    rel = path.relative_to(ROOT)
++    text = path.read_text(encoding="utf-8", errors="replace")
++    refs = MARKDOWN_LINK.findall(text) + HTML_ATTR.findall(text)
++
++    for ref in refs:
++        if ref.startswith(("http://", "https://", "mailto:", "//", "data:")):
++            continue
++        if ref.startswith("#"):
++            target_file, anchor = path, ref[1:]
++        else:
++            target_part, _, anchor = ref.partition("#")
++            # Strip a cache-busting query string (?v=3, ?raw=true) before resolving.
++            target_part = target_part.split("?", 1)[0]
++            target_file = (path.parent / target_part).resolve()
++            if not target_file.exists():
++                error(f"{rel}: broken link -> {ref}")
++                continue
++            if target_file.is_dir():
++                continue
++
++        if anchor and target_file.suffix.lower() == ".md":
++            if anchor not in headings_of(target_file):
++                error(f"{rel}: anchor not found -> {ref}")
++
++
++def check_file_names() -> None:
++    for path in ROOT.rglob("*"):
++        rel = path.relative_to(ROOT)
++        if any(part in SKIP_DIRS for part in rel.parts):
++            continue
++        if path.is_file() and " " in path.name:
++            error(f"file name contains a space: {rel}")
++
++
++def check_image_budget() -> None:
++    screenshots = ROOT / "assets" / "screenshots"
++    if not screenshots.is_dir():
++        return
++    total = 0
++    for path in sorted(screenshots.iterdir()):
++        if not path.is_file():
++            continue
++        size_kb = path.stat().st_size / 1024
++        total += size_kb
++        if size_kb > IMAGE_BUDGET_KB:
++            warn(f"{path.relative_to(ROOT)} is {size_kb:.0f} KB (budget {IMAGE_BUDGET_KB} KB)")
++    if total > 1500:
++        warn(f"screenshots total {total:.0f} KB; consider recompressing (target < 1200 KB)")
++
++
++def main() -> int:
++    check_required_files()
++    check_file_names()
++    for md in iter_markdown():
++        check_references(md)
++    check_image_budget()
++
++    for message in warnings:
++        print(f"WARNING: {message}")
++    for message in errors:
++        print(f"ERROR:   {message}")
++
++    if errors:
++        print(f"\n{len(errors)} error(s), {len(warnings)} warning(s)")
++        return 1
++    print(f"OK — no problems found ({len(warnings)} warning(s))")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/.github/workflows/backfill-checksums.yml b/.github/workflows/backfill-checksums.yml
+new file mode 100644
+index 0000000..3d5b2e9
+--- /dev/null
++++ b/.github/workflows/backfill-checksums.yml
+@@ -0,0 +1,131 @@
++name: Backfill release checksums
++
++# The `Release checksums` workflow only runs for releases published after it
++# existed. This job covers the releases that predate it: on every push to main it
++# looks for releases that still have no SHA256SUMS.txt asset, generates one from
++# the real downloaded files, and attaches it. Once every release has a checksum
++# file the job finds nothing to do and exits in a few seconds.
++#
++# It is also the correct way to repair a release whose asset was replaced: delete
++# the old SHA256SUMS.txt asset and push any commit, or run this workflow manually.
++
++on:
++  push:
++    branches: [main]
++  workflow_dispatch:
++
++permissions:
++  contents: write
++
++concurrency:
++  group: backfill-checksums
++  cancel-in-progress: false
++
++jobs:
++  backfill:
++    name: Attach SHA256SUMS.txt to releases that lack it
++    runs-on: ubuntu-latest
++    steps:
++      - name: Find releases missing SHA256SUMS.txt
++        id: find
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          REPO: ${{ github.repository }}
++        run: |
++          set -euo pipefail
++          # Use the REST API rather than `gh release list --json`, which is missing
++          # --json in some gh versions and fails silently inside a process
++          # substitution. Capture the output first so any failure is fatal.
++          found="$(gh api "repos/${REPO}/releases" --paginate \
++            --jq '.[] | select((.assets | map(.name) | index("SHA256SUMS.txt")) | not) | .tag_name')"
++
++          tags=()
++          while IFS= read -r tag; do
++            [ -n "$tag" ] && tags+=("$tag")
++          done <<< "$found"
++
++          if [ "${#tags[@]}" -eq 0 ]; then
++            echo "Every release already has SHA256SUMS.txt; nothing to do."
++            echo "tags=" >> "$GITHUB_OUTPUT"
++          else
++            printf 'Missing checksums: %s\n' "${tags[*]}"
++            {
++              echo "tags<<EOF"
++              printf '%s\n' "${tags[@]}"
++              echo "EOF"
++            } >> "$GITHUB_OUTPUT"
++          fi
++
++      - name: Generate and attach checksums
++        if: steps.find.outputs.tags != ''
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          REPO: ${{ github.repository }}
++          TAGS: ${{ steps.find.outputs.tags }}
++        run: |
++          set -euo pipefail
++          while IFS= read -r tag; do
++            [ -z "$tag" ] && continue
++            echo "::group::${tag}"
++
++            work="work/${tag}"
++            mkdir -p "$work"
++            gh release download "$tag" --repo "$REPO" --dir "$work" --clobber
++            rm -f "${work}/SHA256SUMS.txt"
++
++            if [ -z "$(ls -A "$work")" ]; then
++              echo "::warning::${tag} has no downloadable assets; skipping."
++              rm -rf "$work"
++              echo "::endgroup::"
++              continue
++            fi
++
++            # Exclude the checksum file itself: the output redirect creates it
++            # before `find` runs.
++            ( cd "$work" \
++              && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\0' \
++                 | sort -z \
++                 | xargs -0 -r sha256sum > SHA256SUMS.txt )
++
++            echo "Checksums for ${tag}:"
++            cat "${work}/SHA256SUMS.txt"
++
++            gh release upload "$tag" "${work}/SHA256SUMS.txt" --repo "$REPO" --clobber
++
++            {
++              echo "#### \`${tag}\`"
++              echo
++              echo '```'
++              cat "${work}/SHA256SUMS.txt"
++              echo '```'
++              echo
++            } >> "$GITHUB_STEP_SUMMARY"
++
++            rm -rf "$work"
++            echo "::endgroup::"
++          done <<< "$TAGS"
++
++      - name: Verify every release now has a checksum file
++        if: steps.find.outputs.tags != ''
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          REPO: ${{ github.repository }}
++          TAGS: ${{ steps.find.outputs.tags }}
++        run: |
++          set -euo pipefail
++          missing=0
++          while IFS= read -r tag; do
++            [ -z "$tag" ] && continue
++            names="$(gh api "repos/${REPO}/releases/tags/${tag}" --jq '[.assets[].name] | join(",")')"
++            if printf '%s' "$names" | grep -q 'SHA256SUMS.txt'; then
++              echo "OK: ${tag} now has SHA256SUMS.txt"
++            else
++              echo "::error::${tag} still has no SHA256SUMS.txt (assets: ${names})"
++              missing=1
++            fi
++          done <<< "$TAGS"
++          exit "$missing"
++
++      - name: Notice when nothing was needed
++        if: steps.find.outputs.tags == ''
++        run: echo "No release is missing a checksum file." >> "$GITHUB_STEP_SUMMARY"
+diff --git a/.github/workflows/docs-check.yml b/.github/workflows/docs-check.yml
+new file mode 100644
+index 0000000..7c425b3
+--- /dev/null
++++ b/.github/workflows/docs-check.yml
+@@ -0,0 +1,21 @@
++name: Docs check
++
++on:
++  push:
++    branches: [main]
++  pull_request:
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++jobs:
++  docs:
++    name: Validate documentation and assets
++    runs-on: ubuntu-latest
++    steps:
++      - name: Check out repository
++        uses: actions/checkout@v7
++
++      - name: Run documentation check
++        run: python3 .github/scripts/docs_check.py
+diff --git a/.github/workflows/release-checksums.yml b/.github/workflows/release-checksums.yml
+new file mode 100644
+index 0000000..f4c62f5
+--- /dev/null
++++ b/.github/workflows/release-checksums.yml
+@@ -0,0 +1,82 @@
++name: Release checksums
++
++on:
++  release:
++    types: [published]
++  workflow_dispatch:
++    inputs:
++      tag:
++        description: "Release tag to hash (e.g. v2.0.0)"
++        required: true
++        type: string
++
++permissions:
++  contents: write
++
++jobs:
++  publish-checksums:
++    name: Generate and attach SHA256SUMS.txt
++    runs-on: ubuntu-latest
++    steps:
++      - name: Resolve target tag
++        id: tag
++        run: |
++          if [ -n "${{ inputs.tag }}" ]; then
++            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
++          else
++            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
++          fi
++
++      - name: Download release assets
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          TAG: ${{ steps.tag.outputs.tag }}
++          REPO: ${{ github.repository }}
++        run: |
++          set -euo pipefail
++          mkdir -p dist
++          # --clobber makes re-runs idempotent.
++          gh release download "$TAG" --repo "$REPO" --dir dist --clobber
++          # Never hash a checksum file left over from a previous run.
++          rm -f dist/SHA256SUMS.txt
++          if [ -z "$(ls -A dist)" ]; then
++            echo "::error::Release $TAG has no downloadable assets; nothing to hash."
++            exit 1
++          fi
++          ls -l dist
++
++      - name: Compute SHA-256 checksums
++        working-directory: dist
++        run: |
++          set -euo pipefail
++          # Exclude the checksum file itself; the output redirect creates it before
++          # `find` runs, so a name filter is required to avoid a self-hash.
++          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\0' \
++            | sort -z \
++            | xargs -0 -r sha256sum > SHA256SUMS.txt
++
++          expected=$(find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' | wc -l)
++          actual=$(wc -l < SHA256SUMS.txt)
++          if [ "$expected" -ne "$actual" ]; then
++            echo "::error::Expected $expected checksum lines, produced $actual."
++            exit 1
++          fi
++          echo "--- generated checksums ---"
++          cat SHA256SUMS.txt
++
++      - name: Attach checksums to the release
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          TAG: ${{ steps.tag.outputs.tag }}
++          REPO: ${{ github.repository }}
++        run: gh release upload "$TAG" dist/SHA256SUMS.txt --repo "$REPO" --clobber
++
++      - name: Summary
++        run: |
++          {
++            echo "### Checksums published for \`${{ steps.tag.outputs.tag }}\`"
++            echo
++            echo '```'
++            cat dist/SHA256SUMS.txt
++            echo '```'
++          } >> "$GITHUB_STEP_SUMMARY"
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..5866e5b
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,65 @@
++# Build output
++[Bb]in/
++[Oo]bj/
++[Ll]og/
++[Ll]ogs/
++publish/
++artifacts/
++*.dll
++*.exe
++*.pdb
++*.cache
++*.ilk
++*.exp
++*.lib
++
++# Visual Studio / Rider / VS Code
++.vs/
++.vscode/
++.idea/
++*.suo
++*.user
++*.userosscache
++*.sln.docstates
++*.DotSettings.user
++_ReSharper*/
++*.sln.iml
++
++# .NET tooling
++project.lock.json
++project.fragment.lock.json
++*.nuget.props
++*.nuget.targets
++packages/
++TestResults/
++coverage*.json
++coverage*.xml
++*.coverage
++*.trx
++BenchmarkDotNet.Artifacts/
++dotnet-tools.json.lock
++
++# Large binaries that must never be committed
++*.onnx
++*.onnx.data
++*.pth
++*.ckpt
++*.bin
++*.rar
++*.7z
++*.zip
++*.iso
++
++# Local app data / scratch
++T.O.N.S/
++TONS_Asset_Retriever/
++*.log
++*.tmp
++*.bak
++Thumbs.db
++ehthumbs.db
++desktop.ini
++
++# OS noise
++.DS_Store
++._*
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+new file mode 100644
+index 0000000..d0ae7e3
+--- /dev/null
++++ b/CHANGELOG.md
+@@ -0,0 +1,57 @@
++# Changelog
++
++All notable changes to T.O.N.S Asset Retriever are documented here.
++
++The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
++project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
++
++## [Unreleased]
++
++### Added
++
++- `SHA256SUMS.txt` is attached to every release so a download can be verified without
++  copying a hash by hand.
++- Project documentation: a contribution guide, a security policy, a privacy policy, a
++  changelog and maintainer notes.
++- The project is now published under the Apache License 2.0.
++
++### Fixed
++
++- Release notes no longer name a file that does not exist in the release.
++- Screenshot links in the README no longer carry expiring signatures.
++
++## [3.0.0] — 2026-10-04
++
++### Added
++
++- In-app Store: browse, search and open items without leaving the application.
++- Smart queue: links added during a running batch join the queue and start automatically.
++- Live transfer detail per item: speed, downloaded and total size, and a time estimate.
++- Pause and resume for a single item or the whole queue, plus clearing idle jobs without
++  interrupting active downloads.
++- History and Library views.
++- Fluent design pass: Windows 11 styling, micro-animations, glassmorphism and gradients.
++
++### Changed
++
++- The application is distributed as the portable archive `T.O.N.S_Workshop.rar` instead of
++  an installer.
++
++## [2.0.0] — 2026-09-30
++
++### Added
++
++- Installer-based distribution (`TONS_Asset_Retriever_Setup.exe`).
++
++## [1.0.0] — 2026-07-15
++
++### Added
++
++- First public release (`TONS_Asset_Retriever.rar`, portable).
++- Resolve a URL and save the media behind it to a chosen folder.
++- Interface for adding a link, tracking its state and opening the output.
++
++[Unreleased]: https://github.com/Project-Tons/T.O.N.S_Workshop/compare/v3.0.0...HEAD
++[3.0.0]: https://github.com/Project-Tons/T.O.N.S_Workshop/compare/v2.0.0...v3.0.0
++[2.0.0]: https://github.com/Project-Tons/T.O.N.S_Workshop/compare/v1.0.0...v2.0.0
++[1.0.0]: https://github.com/Project-Tons/T.O.N.S_Workshop/releases/tag/v1.0.0
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+new file mode 100644
+index 0000000..d00c6e9
+--- /dev/null
++++ b/CONTRIBUTING.md
+@@ -0,0 +1,91 @@
++# Contributing
++
++Thanks for taking the time to help. This is a small volunteer project, so the most useful
++contributions are usually precise bug reports and small, focused pull requests.
++
++## Before you start
++
++- Read [README.md](./README.md) and [SECURITY.md](./SECURITY.md).
++- Search the [existing issues](https://github.com/Project-Tons/T.O.N.S_Workshop/issues) — an
++  open issue saves duplicated work.
++- Never report a security problem in a public issue; use the private channel in
++  [SECURITY.md](./SECURITY.md).
++
++## What lives in this repository
++
++This repository hosts the documentation, the visual assets and the release files for the
++application, so documentation and asset fixes are always welcome here. Application source
++is not tracked in this repository yet: for anything that changes program behaviour, open an
++issue first so the approach can be agreed before code is written.
++
++Good first contributions:
++
++- Correcting a mistake or a broken link in the docs.
++- Improving the troubleshooting section with a case you actually hit.
++- Reworking a screenshot that no longer matches the current interface.
++- Triaging issues: reproducing, confirming, and adding the missing details.
++
++## Reporting a bug
++
++Use the [bug report form](https://github.com/Project-Tons/T.O.N.S_Workshop/issues/new/choose).
++A report that can be acted on includes:
++
++1. **Version** — from the release page or the About screen.
++2. **Windows build** — `winver`.
++3. **Steps to reproduce**, numbered, starting from launch.
++4. **Expected vs actual** behaviour.
++5. **What kind of link** was involved (a site name is enough).
++
++Do not paste links to private, paid, or copyrighted material, and do not attach files you
++do not have the right to share. Redact tokens and query strings from a URL before posting
++it — those parameters are often credentials.
++
++## Pull requests
++
++1. Fork the repository and branch from the default branch.
++2. Keep the change small and single-purpose; one topic per pull request.
++3. Match the existing tone: plain language, no marketing claims, no invented numbers or
++   guarantees about speed, legality, or safety.
++4. Update the affected documents and add an entry under `[Unreleased]` in
++   [CHANGELOG.md](./CHANGELOG.md) if a user would notice the change.
++5. Fill in the pull request template, including how you verified the change.
++6. Do not add binaries, archives, or generated build output; releases are attached to
++   GitHub Releases.
++
++Documentation changes do not need an issue first.
++
++## Style
++
++- **Markdown**: one sentence per line is fine, but keep paragraphs readable in the raw file.
++- **Links**: relative for files in this repository, absolute for external sites.
++- **Images**: local files under `assets/` are preferred over hotlinked images, because a
++  third-party host can remove or expire them.
++- **Language**: English, second person, present tense. No exclamation marks.
++- **Claims**: only what can be verified. If something is untested, say so.
++
++## Commits
++
++Short imperative subject line, then a body explaining *why* when the change is not obvious.
++Reference the issue number when there is one.
++
++```
++Fix expired screenshot links in README
++
++The signed imgur URLs stopped resolving. Rewrite them so the page renders
++again on GitHub.
++
++Refs #12
++```
++
++## Licence of your contribution
++
++By submitting a pull request you agree that your contribution is licensed under the
++[Apache License 2.0](./LICENSE), the same terms as the project, and that you have the right
++to submit it. No separate CLA is required.
++
++## Review
++
++Maintainers aim to respond within a week. A pull request may be closed if it is out of
++scope, changes behaviour without an agreed issue, or conflicts with the licence. Reviews
++are about the change, not the person — and the same goes for your review of someone else's
++work.
+diff --git a/LICENSE b/LICENSE
+new file mode 100644
+index 0000000..97a2d8f
+--- /dev/null
++++ b/LICENSE
+@@ -0,0 +1,201 @@
++                                 Apache License
++                           Version 2.0, January 2004
++                        http://www.apache.org/licenses/
++
++   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++   1. Definitions.
++
++      "License" shall mean the terms and conditions for use, reproduction,
++      and distribution as defined by Sections 1 through 9 of this document.
++
++      "Licensor" shall mean the copyright owner or entity authorized by
++      the copyright owner that is granting the License.
++
++      "Legal Entity" shall mean the union of the acting entity and all
++      other entities that control, are controlled by, or are under common
++      control with that entity. For the purposes of this definition,
++      "control" means (i) the power, direct or indirect, to cause the
++      direction or management of such entity, whether by contract or
++      otherwise, or (ii) ownership of fifty percent (50%) or more of the
++      outstanding shares, or (iii) beneficial ownership of such entity.
++
++      "You" (or "Your") shall mean an individual or Legal Entity
++      exercising permissions granted by this License.
++
++      "Source" form shall mean the preferred form for making modifications,
++      including but not limited to software source code, documentation
++      source, and configuration files.
++
++      "Object" form shall mean any form resulting from mechanical
++      transformation or translation of a Source form, including but
++      not limited to compiled object code, generated documentation,
++      and conversions to other media types.
++
++      "Work" shall mean the work of authorship, whether in Source or
++      Object form, made available under the License, as indicated by a
++      copyright notice that is included in or attached to the work
++      (an example is provided in the Appendix below).
++
++      "Derivative Works" shall mean any work, whether in Source or Object
++      form, that is based on (or derived from) the Work and for which the
++      editorial revisions, annotations, elaborations, or other modifications
++      represent, as a whole, an original work of authorship. For the purposes
++      of this License, Derivative Works shall not include works that remain
++      separable from, or merely link (or bind by name) to the interfaces of,
++      the Work and Derivative Works thereof.
++
++      "Contribution" shall mean any work of authorship, including
++      the original version of the Work and any modifications or additions
++      to that Work or Derivative Works thereof, that is intentionally
++      submitted to Licensor for inclusion in the Work by the copyright owner
++      or by an individual or Legal Entity authorized to submit on behalf of
++      the copyright owner. For the purposes of this definition, "submitted"
++      means any form of electronic, verbal, or written communication sent
++      to the Licensor or its representatives, including but not limited to
++      communication on electronic mailing lists, source code control systems,
++      and issue tracking systems that are managed by, or on behalf of, the
++      Licensor for the purpose of discussing and improving the Work, but
++      excluding communication that is conspicuously marked or otherwise
++      designated in writing by the copyright owner as "Not a Contribution."
++
++      "Contributor" shall mean Licensor and any individual or Legal Entity
++      on behalf of whom a Contribution has been received by Licensor and
++      subsequently incorporated within the Work.
++
++   2. Grant of Copyright License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      copyright license to reproduce, prepare Derivative Works of,
++      publicly display, publicly perform, sublicense, and distribute the
++      Work and such Derivative Works in Source or Object form.
++
++   3. Grant of Patent License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      (except as stated in this section) patent license to make, have made,
++      use, offer to sell, sell, import, and otherwise transfer the Work,
++      where such license applies only to those patent claims licensable
++      by such Contributor that are necessarily infringed by their
++      Contribution(s) alone or by combination of their Contribution(s)
++      with the Work to which such Contribution(s) was submitted. If You
++      institute patent litigation against any entity (including a
++      cross-claim or counterclaim in a lawsuit) alleging that the Work
++      or a Contribution incorporated within the Work constitutes direct
++      or contributory patent infringement, then any patent licenses
++      granted to You under this License for that Work shall terminate
++      as of the date such litigation is filed.
++
++   4. Redistribution. You may reproduce and distribute copies of the
++      Work or Derivative Works thereof in any medium, with or without
++      modifications, and in Source or Object form, provided that You
++      meet the following conditions:
++
++      (a) You must give any other recipients of the Work or
++          Derivative Works a copy of this License; and
++
++      (b) You must cause any modified files to carry prominent notices
++          stating that You changed the files; and
++
++      (c) You must retain, in the Source form of any Derivative Works
++          that You distribute, all copyright, patent, trademark, and
++          attribution notices from the Source form of the Work,
++          excluding those notices that do not pertain to any part of
++          the Derivative Works; and
++
++      (d) If the Work includes a "NOTICE" text file as part of its
++          distribution, then any Derivative Works that You distribute must
++          include a readable copy of the attribution notices contained
++          within such NOTICE file, excluding those notices that do not
++          pertain to any part of the Derivative Works, in at least one
++          of the following places: within a NOTICE text file distributed
++          as part of the Derivative Works; within the Source form or
++          documentation, if provided along with the Derivative Works; or,
++          within a display generated by the Derivative Works, if and
++          wherever such third-party notices normally appear. The contents
++          of the NOTICE file are for informational purposes only and
++          do not modify the License. You may add Your own attribution
++          notices within Derivative Works that You distribute, alongside
++          or as an addendum to the NOTICE text from the Work, provided
++          that such additional attribution notices cannot be construed
++          as modifying the License.
++
++      You may add Your own copyright statement to Your modifications and
++      may provide additional or different license terms and conditions
++      for use, reproduction, or distribution of Your modifications, or
++      for any such Derivative Works as a whole, provided Your use,
++      reproduction, and distribution of the Work otherwise complies with
++      the conditions stated in this License.
++
++   5. Submission of Contributions. Unless You explicitly state otherwise,
++      any Contribution intentionally submitted for inclusion in the Work
++      by You to the Licensor shall be under the terms and conditions of
++      this License, without any additional terms or conditions.
++      Notwithstanding the above, nothing herein shall supersede or modify
++      the terms of any separate license agreement you may have executed
++      with Licensor regarding such Contributions.
++
++   6. Trademarks. This License does not grant permission to use the trade
++      names, trademarks, service marks, or product names of the Licensor,
++      except as required for reasonable and customary use in describing the
++      origin of the Work and reproducing the content of the NOTICE file.
++
++   7. Disclaimer of Warranty. Unless required by applicable law or
++      agreed to in writing, Licensor provides the Work (and each
++      Contributor provides its Contributions) on an "AS IS" BASIS,
++      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++      implied, including, without limitation, any warranties or conditions
++      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++      PARTICULAR PURPOSE. You are solely responsible for determining the
++      appropriateness of using or redistributing the Work and assume any
++      risks associated with Your exercise of permissions under this License.
++
++   8. Limitation of Liability. In no event and under no legal theory,
++      whether in tort (including negligence), contract, or otherwise,
++      unless required by applicable law (such as deliberate and grossly
++      negligent acts) or agreed to in writing, shall any Contributor be
++      liable to You for damages, including any direct, indirect, special,
++      incidental, or consequential damages of any character arising as a
++      result of this License or out of the use or inability to use the
++      Work (including but not limited to damages for loss of goodwill,
++      work stoppage, computer failure or malfunction, or any and all
++      other commercial damages or losses), even if such Contributor
++      has been advised of the possibility of such damages.
++
++   9. Accepting Warranty or Additional Liability. While redistributing
++      the Work or Derivative Works thereof, You may choose to offer,
++      and charge a fee for, acceptance of support, warranty, indemnity,
++      or other liability obligations and/or rights consistent with this
++      License. However, in accepting such obligations, You may act only
++      on Your own behalf and on Your sole responsibility, not on behalf
++      of any other Contributor, and only if You agree to indemnify,
++      defend, and hold each Contributor harmless for any liability
++      incurred by, or claims asserted against, such Contributor by reason
++      of your accepting any such warranty or additional liability.
++
++   END OF TERMS AND CONDITIONS
++
++   APPENDIX: How to apply the Apache License to your work.
++
++      To apply the Apache License to your work, attach the following
++      boilerplate notice, with the fields enclosed by brackets "[]"
++      replaced with your own identifying information. (Don't include
++      the brackets!)  The text should be enclosed in the appropriate
++      comment syntax for the file format. We also recommend that a
++      file or class name and description of purpose be included on
++      the same "printed page" as the copyright notice for easier
++      identification within third-party archives.
++
++   Copyright 2026 Project-Tons
++
++   Licensed under the Apache License, Version 2.0 (the "License");
++   you may not use this file except in compliance with the License.
++   You may obtain a copy of the License at
++
++       http://www.apache.org/licenses/LICENSE-2.0
++
++   Unless required by applicable law or agreed to in writing, software
++   distributed under the License is distributed on an "AS IS" BASIS,
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++   See the License for the specific language governing permissions and
++   limitations under the License.
+diff --git a/NOTICE b/NOTICE
+new file mode 100644
+index 0000000..7b6eb03
+--- /dev/null
++++ b/NOTICE
+@@ -0,0 +1,11 @@
++T.O.N.S Asset Retriever
++Copyright 2026 Project-Tons
++
++This product is licensed under the Apache License, Version 2.0.
++See the LICENSE file for the full text, or:
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++This application is a download client. It does not host, index, or distribute any
++third-party content. Media retrieved with it remains the property of its respective
++owners and is subject to the terms of the site it came from.
+diff --git a/PRIVACY.md b/PRIVACY.md
+new file mode 100644
+index 0000000..5d2e4a1
+--- /dev/null
++++ b/PRIVACY.md
+@@ -0,0 +1,54 @@
++# Privacy Policy
++
++T.O.N.S Asset Retriever is a local desktop download client. It has no user accounts, no
++analytics, no advertising SDKs and no crash reporting. What it does on the network is
++entirely determined by what you ask it to fetch.
++
++## What leaves your computer
++
++| What | Destination | When |
++| :--- | :--- | :--- |
++| A download request | The host of the URL you pasted, or of the Store item you opened | Only for the items you start |
++| Store catalogue requests | The address the built-in Store is served from | Only while the Store tab is open |
++| DNS lookups | Your configured resolver, as for any application | Whenever the above happen |
++
++That is the complete list. The application does not send usage statistics, does not
++identify your device, and does not contact the maintainers.
++
++<!-- Maintainer: replace the second row with the concrete Store host name once it is
++     fixed and public, and add a row here if an update check is ever introduced. -->
++
++### What the sites you download from can see
++
++Any server you request sees your IP address, your user agent and the time of the request,
++exactly as if you had opened the link in a browser. Their own privacy policies apply.
++The maintainers of this project never see your downloads.
++
++## What is stored on your computer
++
++| Where | Contents |
++| :--- | :--- |
++| The destination folder you choose | The media files you downloaded |
++| The application folder | The program itself, extracted wherever you put it |
++
++Nothing in these folders is uploaded anywhere. There is no hidden cache of your activity
++beyond the History and Library views, which read the files you already downloaded.
++
++<!-- Maintainer: add a row for the settings file path if the application writes its
++     configuration outside its own folder. -->
++
++## Removing your data
++
++1. Quit the application.
++2. Delete the folder you extracted it to.
++3. Delete the downloads you no longer need — they are ordinary files.
++
++## Third parties
++
++This project bundles no third-party analytics or tracking libraries. Media you download
++remains subject to the terms of the site it came from; see [NOTICE](./NOTICE).
++
++## Changes to this policy
++
++Material changes to what the application transmits will be recorded in
++[CHANGELOG.md](./CHANGELOG.md) and in the release notes of the version that introduces them.
+diff --git a/README.md b/README.md
+index 41c535d..c62196e 100644
+--- a/README.md
++++ b/README.md
+@@ -4,9 +4,9 @@
+ 
+ <h1 align="center">T.O.N.S Asset Retriever</h1>
+ 
+-<b>Media Retrieval Utility for Local Environments</b>
++<b>Media Retrieval Utility for Windows</b>
+ <br>
+-<i>An open-source network utility for parsing and downloading public media assets via URLs.</i>
++<i>An open-source download client that resolves links you already have and saves the media behind them.</i>
+ 
+ <br><br>
+ 
+@@ -16,36 +16,62 @@
+ 
+ <img src="https://img.shields.io/badge/Platform-Windows_10_%7C_11-7c3aed?style=flat-square&logo=windows&logoColor=white" alt="Platform">
+ <img src="https://img.shields.io/badge/Architecture-x64-1f1b2e?style=flat-square" alt="Architecture">
+-<img src="https://img.shields.io/badge/Open_Source-Yes-c026d3?style=flat-square" alt="Open Source">
++<img src="https://img.shields.io/badge/License-Apache_2.0-c026d3?style=flat-square" alt="Apache License 2.0">
++<img src="https://img.shields.io/github/v/release/Project-Tons/T.O.N.S_Workshop?style=flat-square&label=Latest&color=7c3aed" alt="Latest release">
+ 
+-<sub><a href="#how-it-works">How it works</a> &nbsp;·&nbsp; <a href="#capabilities">Capabilities</a> &nbsp;·&nbsp; <a href="#requirements">Requirements</a> &nbsp;·&nbsp; <a href="#usage">Usage</a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a></sub>
++<sub><a href="#highlights">Highlights</a> &nbsp;·&nbsp; <a href="#how-it-works">How it works</a> &nbsp;·&nbsp; <a href="#capabilities">Capabilities</a> &nbsp;·&nbsp; <a href="#requirements">Requirements</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#verify-your-download">Verify Download</a> &nbsp;·&nbsp; <a href="#privacy">Privacy</a> &nbsp;·&nbsp; <a href="#responsible-use">Responsible Use</a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#troubleshooting">Troubleshooting</a> &nbsp;·&nbsp; <a href="#license">License</a></sub>
++
++<br>
++
++<sub><b>Free</b> &nbsp;·&nbsp; <b>No account</b> &nbsp;·&nbsp; <b>No telemetry</b> &nbsp;·&nbsp; <b>No install — extract and run</b> &nbsp;·&nbsp; <b>Apache-2.0</b></sub>
++
++<br>
++
++<sub>⭐ If this tool saves you time, <a href="https://github.com/Project-Tons/T.O.N.S_Workshop/stargazers">a star</a> helps other people find it.</sub>
+ 
+ <br><br>
+ 
+-<img src="./assets/hero.svg?v=3" width="100%" alt="T.O.N.S Workshop app: Discover, Downloads queue and History">
++<img src="./assets/hero.svg?v=3" width="100%" alt="T.O.N.S workshop app: Discover, Downloads queue and History">
+ 
+ </div>
+ 
+ <br>
+ 
+-> **Overview:** T.O.N.S Asset Retriever is a dedicated utility designed to resolve user-provided URLs and securely download corresponding public media assets to be used offline in local desktop environments.
++> **Overview:** T.O.N.S Asset Retriever takes a URL you already have, resolves it, and downloads the media behind it into a local folder you choose. It is a download client, not a content catalogue: it never supplies links, and it does not host or republish anything.
++
++## Highlights
++
++Everything in the current 3.x line:
++
++| | |
++| :--- | :--- |
++| **In-app Store** | Browse, search and preview items without leaving the app, and add them to the queue with one click. |
++| **Smart queue** | New links added while a batch is running join the active queue and start automatically. |
++| **Live progress** | Real transfer speed, downloaded MB, total size and a time estimate per item, instead of a static status. |
++| **Pause and resume** | Pause one item or the whole batch, and clear idle jobs without interrupting active downloads. |
++| **History and library** | A dedicated tab that keeps track of everything you have already retrieved. |
++| **Fluent interface** | Windows 11 styling, micro-animations, glassmorphism overlays and gradient effects. |
+ 
+ ## How it works
+ 
+ <div align="center">
+-<img src="./assets/pipeline.svg?v=3" width="100%" alt="URL, Resolve, Download, Library">
++<img src="./assets/pipeline.svg?v=3" width="100%" alt="URL → Resolve → Download → Library">
+ </div>
+ 
++You supply the link; the app resolves it, streams the file to disk, and keeps a record of it
++in the local library. Nothing is fetched unless you ask for it, and no file is re-encoded on
++the way.
++
+ ## Capabilities
+ 
+ <table>
+ <tr>
+-<td width="50%" valign="top"><img src="./assets/icon-link.svg?v=3" width="48" alt=""><br><b>URL Resolution</b><br><sub>Parses provided web links to locate and retrieve specific media files.</sub></td>
+-<td width="50%" valign="top"><img src="./assets/icon-extract.svg?v=3" width="48" alt=""><br><b>Direct Extraction</b><br><sub>Downloads raw asset files and packages them directly into accessible local directories.</sub></td>
++<td width="50%" valign="top"><img src="./assets/icon-link.svg?v=3" width="48" alt=""><br><b>URL Resolution</b><br><sub>Parses a link you provide, follows the redirects the server sends, and locates the media file behind it.</sub></td>
++<td width="50%" valign="top"><img src="./assets/icon-extract.svg?v=3" width="48" alt=""><br><b>Direct Retrieval</b><br><sub>Writes the raw file to the destination you choose, with no re-encoding or repackaging.</sub></td>
+ </tr>
+ <tr>
+-<td width="50%" valign="top"><img src="./assets/icon-ui.svg?v=3" width="48" alt=""><br><b>Minimalist Interface</b><br><sub>A streamlined graphical user interface focused strictly on network input/output operations.</sub></td>
+-<td width="50%" valign="top"><img src="./assets/icon-library.svg?v=3" width="48" alt=""><br><b>Local Library Management</b><br><sub>Facilitates the creation of an offline repository for desktop media files.</sub></td>
++<td width="50%" valign="top"><img src="./assets/icon-ui.svg?v=3" width="48" alt=""><br><b>Focused Interface</b><br><sub>A small, fast interface built around input, queue state and output — nothing else.</sub></td>
++<td width="50%" valign="top"><img src="./assets/icon-library.svg?v=3" width="48" alt=""><br><b>Local Library</b><br><sub>Keeps your retrieved files organised in an offline folder you control.</sub></td>
+ </tr>
+ </table>
+ 
+@@ -53,40 +79,146 @@
+ 
+ | Specification | Requirement |
+ | :--- | :--- |
+-| **Operating System** | Windows 10 / Windows 11 |
++| **Operating System** | Windows 10 or Windows 11, 64-bit |
+ | **Architecture** | x64 |
+-| **Network** | Active internet connection for URL resolution and downloading |
+-| **Storage** | Sufficient local space for retrieved media files |
++| **Network** | An internet connection is required for anything to download. The app itself works with no connection |
++| **Storage** | About 70 MB for the download (the extracted application is larger), plus room for whatever you retrieve |
++| **Permissions** | A standard user; write access to the destination folder you pick |
+ 
+-## Usage
++## Installation
++
++### Recommended: v3.0.0 (portable archive)
+ 
+ <div align="center">
+-<img src="./assets/steps.svg?v=3" width="100%" alt="Download, Extract, Launch, Retrieve">
++<img src="./assets/steps.svg?v=3" width="100%" alt="Download → Extract → Launch → Retrieve">
+ </div>
+ 
+-1. Go to the **[Releases](https://github.com/Project-Tons/T.O.N.S_Workshop/releases/latest)** page and download the latest executable binary.
+-2. Extract the files to a directory of your choice.
+-3. Launch the application.
+-4. Input the target media URL into the designated field to initiate the retrieval process.
++1. Download **`T.O.N.S_Workshop.rar`** from the [latest release](https://github.com/Project-Tons/T.O.N.S_Workshop/releases/latest).
++2. Verify the file — see [Verify your download](#verify-your-download).
++3. Extract it to a folder you can write to, for example `C:\Users\<you>\Apps\TONS`.
++4. Run the executable.
++
++> **SmartScreen:** the binaries are not Authenticode-signed yet, so Windows shows *"Windows protected your PC"* on first run. Check the SHA-256 against the release page, and only continue with *More info → Run anyway* if it matches.
++
++### Legacy releases
++
++| Version | File | Status |
++| :--- | :--- | :--- |
++| v2.0.0 | `TONS_Asset_Retriever_Setup.exe` (installer) | Superseded — no fixes |
++| v1.0.0 | `TONS_Asset_Retriever.rar` (portable) | Superseded — no fixes |
++
++Both are kept for reference only. Use v3.0.0.
++
++### Uninstalling
++
++1. Quit the application.
++2. Delete the folder you extracted it to (or use *Apps & features* if you installed v2.0.0).
++3. Delete the files you downloaded, if you no longer need them — they are ordinary files in the folder you chose.
++
++## Verify your download
++
++Every release publishes the SHA-256 of its main asset in the release notes, and newer releases also attach a `SHA256SUMS.txt` file next to the download.
++
++```powershell
++# Windows, built in — no PowerShell module needed
++certutil -hashfile .\T.O.N.S_Workshop.rar SHA256
++```
++
++```powershell
++# Or with PowerShell
++Get-FileHash .\T.O.N.S_Workshop.rar -Algorithm SHA256 | Format-List
++```
++
++```bash
++# Linux, macOS or WSL, next to the download and SHA256SUMS.txt
++sha256sum -c SHA256SUMS.txt
++```
++
++If the value does not match, delete the file and do not run it — then report it through [SECURITY.md](./SECURITY.md).
++
++## Privacy
++
++There is no account, no analytics, and no telemetry. The application contacts only the locations you ask it to: the links you paste, and the items you open in the Store. Retrieved files are written to the folder you choose and are not uploaded anywhere.
++
++The full policy, including what the sites you download from can see, is in [PRIVACY.md](./PRIVACY.md).
++
++## Responsible use
++
++This is a download client, in the same category as `curl` or a browser's "Save link as". It does not host, index, or distribute content, and it is not affiliated with any site you use it with.
++
++- Download only material you have the right to use, and respect the terms of service of the site you are pulling from.
++- Respect the rights of creators. Copyright in downloaded media stays with its owners.
++- The maintainers cannot and do not grant you any rights to third-party content.
++- Do not use the tool to circumvent paywalls, DRM, or access controls.
++
++Downloaded files are your responsibility.
+ 
+ ## Screenshots
+ 
+ <div align="center">
+ 
+-<img src="https://i.imgur.com/hp2sNEA.png?ex=6a58a8c7&is=6a575747&hm=5e644fd869d50c1e89473fadcaed512f3620341a03a9dc7d3d3dd60112af1b3b&=&format=webp&quality=lossless&width=526&height=441" alt="Main Interface" width="100%">
+-<br><sub><b>Main Interface</b></sub>
++<img src="https://i.imgur.com/mmhJUkD.png?fb" alt="Main interface" width="100%">
++<br><sub><b>Main interface</b></sub>
++
++<br><br>
++
++<img src="https://i.imgur.com/ZGcjnkl.png?fb" alt="Built-in Store" width="100%">
++<br><sub><b>Built-in Store</b> — browse, search and queue without leaving the app</sub>
+ 
+ <br>
+ 
+ <table>
+-<tr><td width="50%" align="center"><img src="https://i.imgur.com/33JVskg.png?ex=6a58a8c7&is=6a575747&hm=2b4b086145ff68df9e4aba82210d3ef5c2f093bcea63a1597b76e5f988e5c699&=&format=webp&quality=lossless&width=540&height=441" alt="Downloading State" width="100%"><br><sub><b>Downloading State</b></sub></td><td width="50%" align="center"><img src="https://i.imgur.com/Ad3GvXS.png?ex=6a58a8c7&is=6a575747&hm=903f8df2e0fd839fd817e4480a88cd30156f7780a95e3d8317de4174ba12ef72&=&format=webp&quality=lossless&width=797&height=441" alt="Finished Output (1)" width="100%"><br><sub><b>Finished Output (1)</b></sub></td></tr>
+-<tr><td width="50%" align="center"><img src="https://i.imgur.com/FWvod5z.png?ex=6a58a8c7&is=6a575747&hm=903f8df2e0fd839fd817e4480a88cd30156f7780a95e3d8317de4174ba12ef72&=&format=webp&quality=lossless&width=797&height=441" alt="Finished Output (2)" width="100%"><br><sub><b>Finished Output (2)</b></sub></td><td width="50%" align="center"><img src="https://i.imgur.com/CWBFmcl.png?ex=6a58a8c7&is=6a575747&hm=903f8df2e0fd839fd817e4480a88cd30156f7780a95e3d8317de4174ba12ef72&=&format=webp&quality=lossless&width=797&height=441" alt="Finished Output (3)" width="100%"><br><sub><b>Finished Output (3)</b></sub></td></tr>
++<tr><td width="50%" align="center"><img src="https://i.imgur.com/tXsvNS7.png?fb" alt="Live transfer detail" width="100%"><br><sub><b>Live speed, size and ETA</b></sub></td><td width="50%" align="center"><img src="https://i.imgur.com/f3itvaX.png?fb" alt="Library and history" width="100%"><br><sub><b>Library and history</b></sub></td></tr>
++<tr><td colspan="2" align="center"><img src="https://i.imgur.com/3Ilf0JQ.png?fb" alt="Completed batch" width="100%"><br><sub><b>Completed batch</b></sub></td></tr>
+ </table>
+ 
++</div>
++
++## Troubleshooting
++
++**The app does not download a link that works in my browser.**
++Many sites serve media only to a request that carries a browser session, a referer, or a one-time token. If the link expires within minutes, copy a fresh one. The app can only fetch what the server allows an anonymous client to fetch.
++
++**Windows says "Windows protected your PC".**
++Expected until the binaries are Authenticode-signed. Verify the hash from [Verify your download](#verify-your-download); only continue if it matches.
++
++**The download stops part-way, or the file is smaller than expected.**
++Use pause and resume on the item, or clear it and start it again. Very large files on an unstable connection may need a couple of attempts.
++
++**The Store tab is empty or does not load.**
++The Store needs network access. Proxies, VPNs, DNS filtering and offline mode can block it; try again on another network.
++
++**Antivirus complains about an unsigned executable.**
++That is the normal consequence of an unsigned binary from the internet. Verify the checksum, and prefer the official release page over any mirror.
++
++**My download speed is much lower than my connection.**
++The server decides the speed. Many hosts throttle per-connection downloads; running the same item in a browser usually shows the same ceiling.
++
++**Where are my files?**
++In the destination folder you selected. The **Library** tab lists what you have already retrieved.
++
++**Still stuck?** Open a [bug report](https://github.com/Project-Tons/T.O.N.S_Workshop/issues/new/choose) with the app version, Windows build, and the kind of link involved. Do not paste links to private or paid content. Security problems go through [SECURITY.md](./SECURITY.md) instead — never a public issue.
++
++## Contributing
++
++Contributions to documentation, assets, issue triage, and code are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md), follow the issue and pull request templates, and record user-visible changes in the [changelog](./CHANGELOG.md).
++
++This project is not affiliated with any website, store, or platform it can download from. See [NOTICE](./NOTICE) for the ownership statement.
++
++## License
++
++Released under the [Apache License 2.0](./LICENSE). You may use, modify, and redistribute this project, including commercially, provided you keep the copyright and attribution notices, state significant changes, and ship a copy of the licence together with the [NOTICE](./NOTICE) file. The licence also grants an express patent licence and forbids using the project's trademarks.
++
++<sub>The licence covers this application. It does not cover the third-party media you download with it.</sub>
++
+ <br>
+ 
++<div align="center">
++
+ <img src="./assets/divider.svg?v=3" width="60%" alt="">
+ 
+ <sub>T.O.N.S Asset Retriever &nbsp;·&nbsp; Project-Tons</sub>
+ 
++<sub>&copy; 2026 Project-Tons &nbsp;·&nbsp; Apache-2.0 licensed</sub>
++
+ </div>
+diff --git a/SECURITY.md b/SECURITY.md
+new file mode 100644
+index 0000000..31e4795
+--- /dev/null
++++ b/SECURITY.md
+@@ -0,0 +1,76 @@
++# Security Policy
++
++T.O.N.S Asset Retriever is a network client that writes files to disk, so bugs in it can
++have real consequences: a malicious link should never be able to write outside the chosen
++folder or reach a service on your machine. This document explains how to report a problem
++privately and what is considered in scope.
++
++## Supported versions
++
++| Version | Supported | Notes |
++| :--- | :--- | :--- |
++| **3.x** | ✅ Yes | Current release line. Security fixes land here. |
++| 2.x | ❌ No | Superseded by 3.0.0. Please upgrade before reporting. |
++| 1.x | ❌ No | Superseded. Please upgrade before reporting. |
++
++Always reproduce on the [latest release](https://github.com/Project-Tons/T.O.N.S_Workshop/releases/latest)
++before reporting.
++
++## Reporting a vulnerability
++
++**Please do not open a public issue for a security problem.**
++
++1. Open the **Security** tab of this repository.
++2. Choose **Report a vulnerability** (GitHub private vulnerability reporting).
++3. Include: affected version, Windows build, reproduction steps, the kind of link
++   involved (a generic description, not private content), and the impact you believe it has.
++
++If private reporting is unavailable, open a normal issue that contains **no technical
++details** and ask a maintainer for a private channel.
++
++### What to expect
++
++- **Acknowledgement** within 7 days.
++- An assessment and a remediation plan within 30 days.
++- Credit in the release notes when a fix ships, unless you ask to stay anonymous.
++
++This is a free, volunteer-maintained project: these are targets, not a contractual SLA.
++
++## Scope
++
++In scope:
++
++- **Path handling**: a file name or URL derived from a remote server that escapes the
++  chosen destination folder, overwrites arbitrary files, or uses reserved device names.
++- **URL handling**: redirects, `file://`, UNC paths or loopback/private addresses that the
++  app can be tricked into requesting on an attacker's behalf.
++- **Transport security**: accepted invalid TLS certificates, silently downgraded HTTPS, or
++  a checksum/hash verification that can be bypassed.
++- **Unsafe extraction**: archive or temporary-file handling that writes outside the target
++  directory (zip-slip style).
++- **Update integrity**: a download or update path that can be substituted.
++- **Command injection** through a URL, file name, or Store item.
++- Downloading content from a host the user did not request.
++
++Out of scope:
++
++- The legality, availability, or terms of service of third-party content you choose to
++  download. See the *Responsible use* section of the README.
++- Issues requiring an attacker to already have administrator or physical access.
++- Crashes without a security impact (use the bug report template instead).
++- The SmartScreen warning caused by the binaries not being Authenticode-signed yet.
++
++## Known limitations
++
++- **Binaries are not Authenticode-signed yet**, so Windows SmartScreen warns on first run.
++  Verify each download against the `SHA256SUMS.txt` asset attached to the release, or the
++  checksum printed in the release notes.
++
++## Verifying a release
++
++```powershell
++Get-FileHash .\T.O.N.S_Workshop.rar -Algorithm SHA256
++```
++
++Compare the result with `SHA256SUMS.txt` on the release page. If it does not match, delete
++the file and do not run it, then report the mismatch through the private channel above.
+diff --git a/docs/MAINTAINING.md b/docs/MAINTAINING.md
+new file mode 100644
+index 0000000..dd0d103
+--- /dev/null
++++ b/docs/MAINTAINING.md
+@@ -0,0 +1,90 @@
++# Maintaining this repository
++
++Notes for whoever ships the next release. Everything here is a checklist, not theory.
++
++## Layout
++
++| Path | What it is |
++| :--- | :--- |
++| `README.md` | The public landing page. Every claim here must be true of the current release. |
++| `CHANGELOG.md` | Keep a Changelog format. Add a bullet under `[Unreleased]` as you go. |
++| `assets/*.svg` | Rendered on the README page. Local files, safe to keep forever. |
++| `docs/MAINTAINING.md` | This file. |
++| `scripts/New-Checksums.ps1` | Generates and verifies `SHA256SUMS.txt`. |
++| `.github/workflows/docs-check.yml` | Fails a pull request when a doc link or heading is broken. |
++| `.github/workflows/release-checksums.yml` | Attaches `SHA256SUMS.txt` when a release is published or edited. |
++| `.github/workflows/backfill-checksums.yml` | Manual run: adds or refreshes the checksum asset on every existing release. |
++
++## Releasing
++
++1. Update `CHANGELOG.md`: move `[Unreleased]` items into a new `## [x.y.z] — YYYY-MM-DD`
++   section and add the compare links at the bottom.
++2. Check that `README.md` still describes the shipping version — version numbers, file
++   names, and the feature list. A README that names a file the release does not contain is
++   the most common defect in this repository's history.
++3. Build, then compute the hash locally:
++
++   ```powershell
++   pwsh -File scripts/New-Checksums.ps1 -Path .\dist
++   ```
++
++4. Create the release and upload the asset. The workflow attaches `SHA256SUMS.txt`
++   automatically; if it does not, run **Actions → Backfill release checksums**.
++
++### Never replace a published asset
++
++Replacing (deleting and re-uploading) an asset resets its download counter, and the counter
++is the only usage signal this project has. If a build is wrong, publish a patch release and
++leave the old one in place. Delete a release only if it is actively harmful.
++
++### Release note checklist
++
++- Title is the version, not a copy of the previous release's title.
++- The file name in the instructions exists in the asset list, spelled identically.
++- The checksum in the body matches the attached `SHA256SUMS.txt`.
++- "Extract" vs "install" matches the actual packaging.
++- If assets were re-uploaded, re-run the backfill workflow so the hashes still match.
++
++## Screenshots
++
++The README and the release notes currently hotlink images from imgur. Two consequences:
++
++- The links work today, but they are third-party:
++  **signed** URLs (`?ex=…&is=…&hm=…`) expire within days/weeks, so those must never be
++  committed. Plain `https://i.imgur.com/<id>.png` is the only acceptable form, and even
++  that can disappear if the image is deleted.
++- The durable fix is to commit the files under `assets/screenshots/NN.jpg` and reference
++  them relatively. Do this at the next release.
++
++## Checksums
++
++`scripts/New-Checksums.ps1` writes GNU `sha256sum` format — lowercase hex, two spaces,
++ASCII, no BOM — so it works with `sha256sum -c` on Linux, macOS and WSL:
++
++```powershell
++pwsh -File scripts/New-Checksums.ps1 -Path .\dist          # write SHA256SUMS.txt
++pwsh -File scripts/New-Checksums.ps1 -Path .\dist -Verify   # verify against it
++```
++
++## Issues, labels and security
++
++- Triage: label by type (`bug`, `enhancement`, `documentation`), close duplicates with a
++  pointer, and do not leave an issue without a label.
++- Non-security bugs go through the bug form. Anything touching TLS, file writes, URL
++  handling or updates goes through **Security → Report a vulnerability**.
++- Private vulnerability reporting must stay enabled in *Settings → Code security*.
++
++## Docs check
++
++```bash
++python3 .github/scripts/docs_check.py
++```
++
++Runs on every push and pull request. Fix the report instead of disabling the workflow.
++
++## Topics and description
++
++Set the repository description and topics once, and keep them specific:
++`media-downloader`, `video-downloader`, `download-manager`, `bulk-download`,
++`url-downloader`, `asset-retriever`, `steam-workshop`, `fluent`, `wpf`, `csharp`, `dotnet`,
++`windows-11`, `open-source`, `desktop-app`.
+diff --git a/scripts/New-Checksums.ps1 b/scripts/New-Checksums.ps1
+new file mode 100644
+index 0000000..b9e42f9
+--- /dev/null
++++ b/scripts/New-Checksums.ps1
+@@ -0,0 +1,136 @@
++#Requires -Version 5.1
++<#
++.SYNOPSIS
++    Creates or verifies a SHA256SUMS.txt file for release assets in this repository.
++
++.DESCRIPTION
++    Generate mode hashes every file in a folder and writes the checksums in the same
++    format GNU sha256sum uses ("<hash>  <name>"), so the result is compatible with
++    `sha256sum -c` and with the verification steps in the README.
++
++    Verify mode re-hashes the files and compares them with an existing checksum file,
++    which is what an end user does after downloading a release.
++
++    This script exists so publishing checksums never depends on GitHub Actions:
++    run it on any Windows machine, then attach the resulting SHA256SUMS.txt to the
++    release page.
++
++.PARAMETER Path
++    Folder that contains the release assets. Defaults to the current directory.
++
++.PARAMETER OutputFile
++    Name of the checksum file inside Path. Defaults to SHA256SUMS.txt.
++
++.PARAMETER Verify
++    Compare existing files against the checksum file instead of generating one.
++
++.EXAMPLE
++    .\scripts\New-Checksums.ps1 -Path .\dist
++
++    Writes .\dist\SHA256SUMS.txt for every file in .\dist.
++
++.EXAMPLE
++    .\scripts\New-Checksums.ps1 -Path .\dist -Verify
++
++    Checks the files in .\dist against .\dist\SHA256SUMS.txt and exits non-zero on
++    any mismatch, missing file, or malformed line.
++#>
++[CmdletBinding(DefaultParameterSetName = 'Generate')]
++param(
++    [Parameter(Position = 0)]
++    [string] $Path = '.',
++
++    [Parameter(ParameterSetName = 'Generate')]
++    [Parameter(ParameterSetName = 'Verify')]
++    [string] $OutputFile = 'SHA256SUMS.txt',
++
++    [Parameter(ParameterSetName = 'Verify', Mandatory)]
++    [switch] $Verify
++)
++
++Set-StrictMode -Version Latest
++$ErrorActionPreference = 'Stop'
++
++if (-not (Test-Path -LiteralPath $Path)) {
++    throw "Path not found: $Path"
++}
++
++$root = (Resolve-Path -LiteralPath $Path).Path
++$checksumPath = Join-Path $root $OutputFile
++
++if ($Verify) {
++    if (-not (Test-Path -LiteralPath $checksumPath)) {
++        throw "Checksum file not found: $checksumPath"
++    }
++
++    $checked = 0
++    $failures = 0
++
++    foreach ($line in Get-Content -LiteralPath $checksumPath) {
++        if ([string]::IsNullOrWhiteSpace($line)) { continue }
++
++        # Accept "<hash>  <name>" and the binary-mode variant "<hash> *<name>".
++        if ($line -notmatch '^(?<hash>[0-9a-fA-F]{64})\s+\*?(?<name>.+)$') {
++            Write-Warning "Skipping malformed line: $line"
++            $failures++
++            continue
++        }
++
++        $expected = $matches['hash'].ToLowerInvariant()
++        $name = $matches['name'].Trim()
++        $file = Join-Path $root $name
++
++        if (-not (Test-Path -LiteralPath $file)) {
++            Write-Host ("MISSING   {0}" -f $name) -ForegroundColor Red
++            $failures++
++            continue
++        }
++
++        $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
++        $checked++
++
++        if ($actual -eq $expected) {
++            Write-Host ("OK        {0}" -f $name) -ForegroundColor Green
++        }
++        else {
++            Write-Host ("MISMATCH  {0}" -f $name) -ForegroundColor Red
++            Write-Host ("  expected {0}" -f $expected)
++            Write-Host ("  actual   {0}" -f $actual)
++            $failures++
++        }
++    }
++
++    if ($failures -gt 0) {
++        Write-Host ("{0} problem(s) found." -f $failures) -ForegroundColor Red
++        exit 1
++    }
++
++    Write-Host ("All {0} file(s) match." -f $checked) -ForegroundColor Green
++    exit 0
++}
++
++# --- Generate -------------------------------------------------------------
++$files = @(
++    Get-ChildItem -LiteralPath $root -File |
++        Where-Object { $_.Name -ne $OutputFile } |
++        Sort-Object -Property Name
++)
++
++if ($files.Count -eq 0) {
++    throw "No files to hash in $root"
++}
++
++$lines = foreach ($file in $files) {
++    $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
++    '{0}  {1}' -f $hash, $file.Name
++}
++
++# ASCII keeps the file free of a BOM, which sha256sum on Linux rejects as malformed.
++Set-Content -LiteralPath $checksumPath -Value $lines -Encoding Ascii
++
++Write-Host ("Wrote {0} checksum line(s) to {1}" -f $files.Count, $checksumPath) -ForegroundColor Green
++Write-Host ''
++Write-Host 'Next steps:'
++Write-Host '  1. Open the release page for this tag.'
++Write-Host '  2. Attach the generated SHA256SUMS.txt file.'
++Write-Host '  3. Paste the hash of the main asset into the release notes.'
+-- 
+2.39.5
+

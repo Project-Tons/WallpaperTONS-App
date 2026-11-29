@@ -111,6 +111,8 @@ def check_references(path: Path) -> None:
             target_file, anchor = path, ref[1:]
         else:
             target_part, _, anchor = ref.partition("#")
+            # Strip a cache-busting query string (?v=3, ?raw=true) before resolving.
+            target_part = target_part.split("?", 1)[0]
             target_file = (path.parent / target_part).resolve()
             if not target_file.exists():
                 error(f"{rel}: broken link -> {ref}")
