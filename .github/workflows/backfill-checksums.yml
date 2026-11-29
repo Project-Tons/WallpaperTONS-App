@@ -33,10 +33,16 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          mapfile -t tags < <(
-            gh release list --repo "$REPO" --limit 50 --json tagName,assets \
-              --jq '.[] | select((.assets | map(.name) | index("SHA256SUMS.txt")) | not) | .tagName'
-          )
+          # Use the REST API rather than `gh release list --json`, which is missing
+          # --json in some gh versions and fails silently inside a process
+          # substitution. Capture the output first so any failure is fatal.
+          found="$(gh api "repos/${REPO}/releases" --paginate \
+            --jq '.[] | select((.assets | map(.name) | index("SHA256SUMS.txt")) | not) | .tag_name')"
+
+          tags=()
+          while IFS= read -r tag; do
+            [ -n "$tag" ] && tags+=("$tag")
+          done <<< "$found"
 
           if [ "${#tags[@]}" -eq 0 ]; then
             echo "Every release already has SHA256SUMS.txt; nothing to do."
@@ -98,6 +104,27 @@ jobs:
             rm -rf "$work"
             echo "::endgroup::"
           done <<< "$TAGS"
+
+      - name: Verify every release now has a checksum file
+        if: steps.find.outputs.tags != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAGS: ${{ steps.find.outputs.tags }}
+        run: |
+          set -euo pipefail
+          missing=0
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            names="$(gh api "repos/${REPO}/releases/tags/${tag}" --jq '[.assets[].name] | join(",")')"
+            if printf '%s' "$names" | grep -q 'SHA256SUMS.txt'; then
+              echo "OK: ${tag} now has SHA256SUMS.txt"
+            else
+              echo "::error::${tag} still has no SHA256SUMS.txt (assets: ${names})"
+              missing=1
+            fi
+          done <<< "$TAGS"
+          exit "$missing"
 
       - name: Notice when nothing was needed
         if: steps.find.outputs.tags == ''
